@@ -9,7 +9,7 @@ Neviweb is a platform created by Sinopé Technologies to interact with their sma
 switches/dimmers and load controllers. It also supports some devices made by 
 [Ouellet](http://www.ouellet.com/en-ca/products/thermostats-and-controls/neviweb%C2%AE-wireless-communication-controls.aspx). 
 
-Neviweb (Sinope Neviweb in HACS) will manage Miwi devices connected to Neviweb portal via a GT125.
+Neviweb (Sinope Neviweb in Marketplace) will manage Miwi devices connected to Neviweb portal via a GT125.
 It as been updated to be able to load devices from two GT125 network connected to Neviweb. This will give you possibility to 
 load devices from house and office or house and summer house at once. The two gateway should be GT125. Cannot be mixed 
 with GT130 or Wi-Fi devices. Use [Neviweb](https://github.com/claudegel/sinope-1) custom component for this one.
@@ -66,11 +66,11 @@ to interact with them within Home Assistant. Please refer to the instructions ma
 
 There are three custom components giving you the choice to manage your devices via the neviweb portal or 
 directly via your GT125 gateway:
-- [Neviweb](https://github.com/claudegel/sinope-1) (HACS: Sinope Neviweb), this custom component to manage your devices via Neviweb portal.
-- [Sinope](https://github.com/claudegel/sinope-gt125) (HACS: Sinope GT125) custom component to manage your devices directly via
+- [Neviweb](https://github.com/claudegel/sinope-1) (Marketplace: Sinope Neviweb), this custom component to manage your devices via Neviweb portal.
+- [Sinope](https://github.com/claudegel/sinope-gt125) (Marketplace: Sinope GT125) custom component to manage your devices directly via
   your GT125 web gateway.
-- [Neviweb](https://github.com/claudegel/sinope-1) (HACS: Sinope Neviweb) custom component to manage your devices connected to
-  your GT130 gateway via Neviweb portal.
+- [Neviweb130](https://github.com/claudegel/sinope-neviweb130) (Marketplace: Sinope Neviweb130) custom component to manage your Zigbee and Wi-Fi
+  devices connected to your GT130 gateway via Neviweb portal.
 
 You need to install only one of them but all three can be used at the same time on HA.
 
@@ -78,10 +78,8 @@ You need to install only one of them but all three can be used at the same time 
 ### Neviweb custom component to manage your device via Neviweb portal:
 
 There are two methods to install this custom component:
-- **Via HACS component**:
-  - This repository is compatible with the Home Assistant Community Store
-    ([HACS](https://community.home-assistant.io/t/custom-component-hacs/121727)).
-  - After installing HACS, install 'sinope-1' from the store, and use the configuration.yaml example below.
+- **Via Home Assistant Marketplace**:
+  Install 'sinope-1' from the store, and use the configuration.yaml example below.
 - **Manually via direct download**:
   - Download the zip file of this repository using the top right, green download button.
   - Extract the zip file on your computer, then copy the entire `custom_components` folder inside your Home Assistant
@@ -276,7 +274,7 @@ In your log, you can get those messages from Neviweb:
 If you find other error code, please forward them to me.
 
 ## Customization
-Install  [Custom-Ui](https://github.com/Mariusthvdb/custom-ui) custom_component via HACS and add the following in your code:
+Install  [Custom-Ui](https://github.com/Mariusthvdb/custom-ui) custom_component via Marketplace and add the following in your code:
 
 Icons for heat level: create folder www in the root folder .homeassistant/www
 copy the six icons there. You can find them under local/www
