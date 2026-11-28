@@ -67,8 +67,8 @@ qu'appareils Miwi.
 
 ## Prerequis
 Vous devez connecter vos appareils à une passerelle web GT125 et les ajouter à votre portail Neviweb avant de pouvoir 
-interagir avec eux dans Home Assistant. Veuillez consulter le manuel d'utilisation de votre appareil ou visiter la page 
-d'assistance Neviweb : [https://www.sinopetech.com/blog/support-cat/plateforme-nevi-web/].
+interagir avec eux dans Home Assistant. Veuillez consulter le manuel d'utilisation de votre appareil ou visiter la [page 
+d'assistance Neviweb](https://www.sinopetech.com/blog/support-cat/plateforme-nevi-web/).
 
 Trois composants personnalisés vous permettent de gérer vos appareils via le portail Neviweb ou directement via votre passerelle GT125 :
 
