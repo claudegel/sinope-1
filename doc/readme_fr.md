@@ -4,14 +4,15 @@
 
 > 💛 **Vous appréciez cette intégration ?**
 > Si vous souhaitez soutenir son développement, vous pouvez contribuer ici :
-> [![Soutien via PayPal](https://cdn.rawgit.com/twolfson/paypal-github-button/1.0.0/dist/button.svg)](https://www.paypal.me/phytoressources/)
+> [![Soutien via PayPal](https://cdn.rawgit.com/twolfson/paypal-github-button/1.0.0/dist/button.svg)](https://www.paypal.me/phytoressources/)  ou
+> [![Faire un don via Interac](https://img.shields.io/badge/Interac-Don-orange?style=for-the-badge)](Donations.md)
 
 Composants personnalisés pour la prise en charge des appareils Miwi [Neviweb](https://neviweb.com/) dans [Home Assistant](http://www.home-assistant.io).
 Neviweb est une plateforme créée par Sinopé Technologies pour interagir avec ses appareils connectés tels que les thermostats, les interrupteurs/variateurs 
 de lumière et les contrôleurs de charge. Il prend également en charge certains appareils fabriqués par
 [Ouellet](http://www.ouellet.com/en-ca/products/thermostats-and-controls/neviweb%C2%AE-wireless-communication-controls.aspx).
 
-Neviweb (Sinope Neviweb dans HACS) gère les appareils Miwi connectés au portail Neviweb via une passerelle GT125.
+Neviweb (Sinope-1 dans Home Assistant Marketpace) gère les appareils Miwi connectés au portail Neviweb via une passerelle GT125.
 
 Ce composant_personnalisé a été mise à jour pour permettre la gestion des appareils provenant de deux réseaux GT125 connectés à Neviweb. Vous pouvez ainsi 
 gérer simultanément les appareils de votre domicile et de votre bureau, ou de votre résidence secondaire. Les deux passerelles doivent être des GT125. 
@@ -71,9 +72,12 @@ d'assistance Neviweb : [https://www.sinopetech.com/blog/support-cat/plateforme-
 
 Trois composants personnalisés vous permettent de gérer vos appareils via le portail Neviweb ou directement via votre passerelle GT125 :
 
-- [Neviweb](https://github.com/claudegel/sinope-1) (HACS : Sinope Neviweb), ce composant personnalisé permet de gérer vos appareils via le portail Neviweb.
-- [Sinope](https://github.com/claudegel/sinope-gt125) (HACS : Sinope GT125), composant personnalisé permettant de gérer vos appareils directement via votre passerelle web GT125.
-- [Neviweb](https://github.com/claudegel/sinope-1) (HACS : Sinope Neviweb), composant personnalisé permettant de gérer vos appareils Zigbee connectés à votre passerelle GT130 et Wi-Fi via le portail Neviweb.
+- [Neviweb](https://github.com/claudegel/sinope-1) (Marketplace : Sinope Neviweb), ce composant personnalisé permet de gérer vos appareils Miwi
+  via le portail Neviweb.
+- [Sinope](https://github.com/claudegel/sinope-gt125) (Marketplace : Sinope GT125), composant personnalisé permettant de gérer vos appareils Miwi
+  directement via votre passerelle web GT125.
+- [Neviweb130](https://github.com/claudegel/sinope-130) (Marketplace : Sinope Neviweb130), composant personnalisé permettant de gérer vos appareils
+  Zigbee connectés à votre passerelle GT130 et Wi-Fi via le portail Neviweb.
 
 Il vous suffit d'en installer un seul, mais les trois peuvent être utilisés simultanément sur HA.
 
@@ -81,10 +85,9 @@ Il vous suffit d'en installer un seul, mais les trois peuvent être utilisés si
 ### Composant personnalisé Neviweb pour gérer votre appareil via le portail Neviweb :
 
 Il existe deux méthodes pour installer ce composant personnalisé :
-- **Via le composant HACS** :
+- **Via Home Assistant Marketplace** :
 - Ce dépôt est compatible avec le Home Assistant Community Store
-([HACS](https://community.home-assistant.io/t/custom-component-hacs/121727)).
-- Après avoir installé HACS, installez « Sinope Neviweb » depuis le Store et utilisez l’exemple de fichier configuration.yaml ci-dessous.
+  Installez « Sinope-1 » depuis le Marketplace et utilisez l’exemple de fichier configuration.yaml ci-dessous.
 - **Manuellement par téléchargement direct** :
 - Téléchargez le fichier ZIP de ce dépôt à l’aide du bouton de téléchargement vert en haut à droite.
 - Extrayez le fichier ZIP sur votre ordinateur, puis copiez l’intégralité du dossier `custom_components` dans votre répertoire `config` de Home Assistant
@@ -283,13 +286,13 @@ Vous trouverez ces messages de Neviweb dans votre journal :
 Si vous trouvez d'autres codes d'erreur, veuillez me les transmettre.
 
 ## Customization
-Install  [Custom-Ui](https://github.com/Mariusthvdb/custom-ui) custom_component via HACS and add the following in your code:
+Installez le composant personnalisé [Custom-Ui](https://github.com/Mariusthvdb/custom-ui) via le Marketplace et ajoutez ce qui suit à votre code :
 
-Icons for heat level: create folder www in the root folder .homeassistant/www
-copy the six icons there. You can find them under local/www
-feel free to improve my icons and let me know. (See icon_view2.png)
+Icônes pour le niveau de chaleur : créez un dossier nommé « www » dans le répertoire racine « config/www ».
+Copiez-y les six icônes. Vous pouvez les trouver sous « local/www ».
+N'hésitez pas à améliorer mes icônes et à m'en faire part. (Voir « icon_view2.png »)
 
-For each thermostat add this code in `customize.yaml`
+Pour chaque thermostat, ajoutez ce code dans`customize.yaml`
 ```yaml
 climate.neviweb_climate_thermostat_name:
   templates:
