@@ -2,17 +2,18 @@
 [🇫🇷 Version française](doc/readme_fr.md)
 > 💛 **Enjoying this integration?**  
 > If you'd like to support its ongoing development, you can contribute here:
-> [![Support via PayPal](https://cdn.rawgit.com/twolfson/paypal-github-button/1.0.0/dist/button.svg)](https://www.paypal.me/phytoressources/)
+> [![Support via PayPal](https://cdn.rawgit.com/twolfson/paypal-github-button/1.0.0/dist/button.svg)](https://www.paypal.me/phytoressources/)  or 
+> [![Donate via Interac](https://img.shields.io/badge/Interac-Don-orange?style=for-the-badge)](doc/Donations.md)
 
 Custom components to support [Neviweb](https://neviweb.com/) Miwi devices in [Home Assistant](http://www.home-assistant.io). 
 Neviweb is a platform created by Sinopé Technologies to interact with their smart devices like thermostats, light 
 switches/dimmers and load controllers. It also supports some devices made by 
 [Ouellet](http://www.ouellet.com/en-ca/products/thermostats-and-controls/neviweb%C2%AE-wireless-communication-controls.aspx). 
 
-Neviweb (Sinope Neviweb in Marketplace) will manage Miwi devices connected to Neviweb portal via a GT125.
+Neviweb (Sinope-1 in Marketplace) will manage Miwi devices connected to Neviweb portal via a GT125.
 It as been updated to be able to load devices from two GT125 network connected to Neviweb. This will give you possibility to 
 load devices from house and office or house and summer house at once. The two gateway should be GT125. Cannot be mixed 
-with GT130 or Wi-Fi devices. Use [Neviweb](https://github.com/claudegel/sinope-1) custom component for this one.
+with GT130 or Wi-Fi devices. Use [Neviweb](https://github.com/claudegel/sinope-neviweb130) custom component for this one.
 
 Report a problem or suggest an improvement: [Open an issue](https://github.com/claudegel/sinope-1/issues/new/choose)
 
