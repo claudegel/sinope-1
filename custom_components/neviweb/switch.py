@@ -117,6 +117,7 @@ async def async_setup_platform(
         if (
             "signature" in device_info
             and "type" in device_info["signature"]
+            and device_info["signature"]["protocol"] == "miwi"
             and device_info["signature"]["type"] in IMPLEMENTED_DEVICE_TYPES
         ):
             device_name = "{} {}".format(DEFAULT_NAME, device_info["name"])
@@ -126,6 +127,7 @@ async def async_setup_platform(
         if (
             "signature" in device_info
             and "type" in device_info["signature"]
+            and device_info["signature"]["protocol"] == "miwi"
             and device_info["signature"]["type"] in IMPLEMENTED_DEVICE_TYPES
         ):
             device_name = "{} {}".format(DEFAULT_NAME, device_info["name"])
@@ -142,8 +144,8 @@ async def async_setup_platform(
             try:
                 await entity.async_device_update()
                 entity.async_write_ha_state()
-            except Exception:  # noqa: BLE001 - one bad device must not abort the sweep
-                _LOGGER.warning("Initial refresh failed for %s", entity.name)
+            except Exception as err:  # noqa: BLE001 - one bad device must not abort the sweep
+                _LOGGER.warning("Initial refresh failed for %s with error: %s", entity.name, err)
 
     hass.async_create_task(_refresh_entities_initially())
 
