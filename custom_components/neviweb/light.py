@@ -7,6 +7,7 @@ For more details about this platform, please refer to the documentation at
 https://www.sinopetech.com/en/support/#api
 """
 
+import asyncio
 import logging
 
 import voluptuous as vol
@@ -178,15 +179,20 @@ async def async_setup_platform(
     async_add_entities(entities)
 
     async def _refresh_entities_initially() -> None:
-        """Refresh entities one by one after startup, without blocking setup."""
+        """Schedule initial refresh after startup without blocking setup."""
         for entity in entities:
             if hass.is_stopping:
                 return
             try:
-                await entity.async_device_update()
-                entity.async_write_ha_state()
+                entity.async_schedule_update_ha_state(force_refresh=True)
             except Exception as err:  # noqa: BLE001 - one bad device must not abort the sweep
-                _LOGGER.warning("Initial refresh failed for %s with error: %s", entity.name, err)
+                _LOGGER.warning(
+                    "Initial refresh failed for %s: %r",
+                    entity.name,
+                    err,
+                    exc_info=True,
+                )
+            await asyncio.sleep(0.5)
 
     hass.async_create_task(_refresh_entities_initially())
 
