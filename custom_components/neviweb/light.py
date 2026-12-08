@@ -183,6 +183,17 @@ async def async_setup_platform(
         for entity in entities:
             if hass.is_stopping:
                 return
+            # Attendre que Home Assistant ait fini d'enregistrer l'entité (max 10s)
+            for _ in range(100):
+                if entity.hass is not None:
+                    break
+                await asyncio.sleep(0.1)
+            if entity.hass is None:
+                _LOGGER.warning(
+                    "Entity %s was not registered in time for initial refresh",
+                    entity.name,
+                )
+                continue
             try:
                 entity.async_schedule_update_ha_state(force_refresh=True)
             except Exception as err:  # noqa: BLE001 - one bad device must not abort the sweep
