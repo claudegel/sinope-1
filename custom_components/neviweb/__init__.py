@@ -265,6 +265,7 @@ class NeviwebClient:
                     + "sessions you have opened on other platform (mobile, browser"
                     + ", ...), wait a few minutes, then reboot Home Assistant."
                 )
+                self.notify_ha(message)
             return False
         else:
             self.user = data["user"]
