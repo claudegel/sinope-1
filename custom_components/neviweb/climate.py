@@ -14,7 +14,6 @@ For more details about this platform, please refer to the documentation at
 https://www.sinopetech.com/en/support/#api
 """
 
-import asyncio
 import logging
 
 import voluptuous as vol
@@ -40,8 +39,6 @@ from homeassistant.const import (
 
 from homeassistant.core import ServiceCall
 from homeassistant.helpers import config_validation as cv
-
-from homeassistant.components.sensor import SensorDeviceClass
 
 from . import SCAN_INTERVAL as scan_interval
 from .const import (
@@ -292,61 +289,34 @@ async def async_setup_platform(
     await data.migration_done.wait()
 
     entities = []
-    for device_info in data.neviweb_client.gateway_data:
-        if (
-            "signature" in device_info
-            and "type" in device_info["signature"]
-            and device_info["signature"]["protocol"] == "miwi"
-            and device_info["signature"]["type"] in IMPLEMENTED_DEVICE_TYPES
-        ):
-            device_name = "{} {}".format(DEFAULT_NAME, device_info["name"])
-            device_sku = device_info["sku"]
-            entities.append(
-                NeviwebThermostat(data, device_info, device_name, device_sku)
-            )
-    for device_info in data.neviweb_client.gateway_data2:
-        if (
-            "signature" in device_info
-            and "type" in device_info["signature"]
-            and device_info["signature"]["protocol"] == "miwi"
-            and device_info["signature"]["type"] in IMPLEMENTED_DEVICE_TYPES
-        ):
-            device_name = "{} {}".format(DEFAULT_NAME, device_info["name"])
-            device_sku = device_info["sku"]
-            entities.append(
-                NeviwebThermostat(data, device_info, device_name, device_sku)
-            )
+    for gateway_data in (
+        data.neviweb_client.gateway_data,
+        data.neviweb_client.gateway_data2,
+    ):
+        if not isinstance(gateway_data, list):
+            continue
+        for device_info in gateway_data:
+            if (
+                "signature" in device_info
+                and "type" in device_info["signature"]
+                and device_info["signature"].get("protocol") == "miwi"
+                and device_info["signature"]["type"] in IMPLEMENTED_DEVICE_TYPES
+            ):
+                try:
+                    device_name = "{} {}".format(DEFAULT_NAME, device_info["name"])
+                    device_sku = device_info["sku"]
+                    entities.append(
+                        NeviwebThermostat(data, device_info, device_name, device_sku)
+                    )
+                except Exception as err:  # noqa: BLE001
+                    _LOGGER.error(
+                        "Failed to initialize device %s: %r",
+                        device_info.get("name", "unknown"),
+                        err,
+                        exc_info=True,
+                    )
 
     async_add_entities(entities)
-
-    async def _refresh_entities_initially() -> None:
-        """Schedule initial refresh after startup without blocking setup."""
-        for entity in entities:
-            if hass.is_stopping:
-                return
-            # Attendre que Home Assistant ait fini d'enregistrer l'entité (max 10s)
-            for _ in range(100):
-                if entity.hass is not None:
-                    break
-                await asyncio.sleep(0.1)
-            if entity.hass is None:
-                _LOGGER.warning(
-                    "Entity %s was not registered in time for initial refresh",
-                    entity.name,
-                )
-                continue
-            try:
-                entity.async_schedule_update_ha_state(force_refresh=True)
-            except Exception as err:  # noqa: BLE001 - one bad device must not abort the sweep
-                _LOGGER.warning(
-                    "Initial refresh failed for %s: %r",
-                    entity.name,
-                    err,
-                    exc_info=True,
-                )
-            await asyncio.sleep(0.5)
-
-    hass.async_create_task(_refresh_entities_initially())
 
     def set_activation_service(service: ServiceCall) -> None:
         """Activate or deactivate Neviweb polling for missing device."""
@@ -710,6 +680,12 @@ class NeviwebThermostat(ClimateEntity):
         )
         _LOGGER.debug("Setting up %s: %s", self._name, device_info)
 
+    async def async_added_to_hass(self) -> None:
+        """Run when entity about to be added to hass."""
+        await super().async_added_to_hass()
+        _LOGGER.debug("Entity %s (%s) added to HA, scheduling initial refresh", self._name, self._id)
+        self.async_schedule_update_ha_state(force_refresh=True)
+
     def update(self):
         """Get the latest data from Neviweb and update the state."""
         if self._active:
@@ -800,8 +776,8 @@ class NeviwebThermostat(ClimateEntity):
                     self._time_format = device_data[ATTR_TIME]
                     if ATTR_BACKLIGHT in device_data:
                         self._backlight = device_data[ATTR_BACKLIGHT]
-                    #                    else:
-                    #                        _LOGGER.debug("Attribute backlightIntensityIdle is missing: %s", device_data)
+                    #else:
+                    #    _LOGGER.debug("Attribute backlightIntensityIdle is missing: %s", device_data)
                     if not self._is_low_voltage:
                         if ATTR_WATTAGE in device_data:
                             self._wattage = device_data[ATTR_WATTAGE]["value"]
@@ -850,8 +826,8 @@ class NeviwebThermostat(ClimateEntity):
                                 self._sensor_type = device_data[ATTR_FLOOR_SENSOR_TYPE]
                             if ATTR_BACKLIGHT_MODE in device_data:
                                 self._backlight = device_data[ATTR_BACKLIGHT_MODE]
-                    #                            else:
-                    #                                _LOGGER.debug("Attribute backlightAdaptive is missing: %s", device_data)
+                    #        else:
+                    #            _LOGGER.debug("Attribute backlightAdaptive is missing: %s", device_data)
                     if self._is_low_voltage:
                         self._floor_mode = device_data[ATTR_FLOOR_MODE]
                         if ATTR_FLOOR_SETPOINT in device_data:
@@ -896,8 +872,8 @@ class NeviwebThermostat(ClimateEntity):
                             ]
                         if ATTR_BACKLIGHT_MODE in device_data:
                             self._backlight = device_data[ATTR_BACKLIGHT_MODE]
-                    #                        else:
-                    #                            _LOGGER.debug("Attribute backlightAdaptive is missing: %s", device_data)
+                    #    else:
+                    #        _LOGGER.debug("Attribute backlightAdaptive is missing: %s", device_data)
                     if ATTR_ALARM in device_data:
                         self._alarm_0_type = device_data[ATTR_ALARM]["type"]
                         self._alarm_0_severity = device_data[ATTR_ALARM]["severity"]
@@ -985,11 +961,6 @@ class NeviwebThermostat(ClimateEntity):
     def unit_of_measurement(self):
         """Return the unit of measurement of this entity, if any."""
         return temp_format_to_ha(self._temperature_format)
-
-    @property
-    def device_class(self):
-        """Return the device class of this entity."""
-        return SensorDeviceClass.TEMPERATURE
 
     @property
     def extra_state_attributes(self):
