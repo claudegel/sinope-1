@@ -627,8 +627,8 @@ class NeviwebThermostat(ClimateEntity):
         self._model = device_info["signature"]["model"]
         self._active = True
         self._wattage = 0
-        self._min_temp = 0
-        self._max_temp = 0
+        self._min_temp = 5.0
+        self._max_temp = 30.0
         self._target_temp = None
         self._cur_temp = None
         self._cur_temp_before = None
