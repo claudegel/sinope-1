@@ -617,6 +617,7 @@ class NeviwebThermostat(ClimateEntity):
 
     _enable_turn_on_off_backwards_compatibility = False
     _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_temperature_unit = UnitOfTemperature.CELSIUS
 
     def __init__(self, data, device_info, name, sku):
         """Initialize."""
@@ -1072,11 +1073,6 @@ class NeviwebThermostat(ClimateEntity):
     def max_temp(self) -> float:
         """Return the max temperature."""
         return self._max_temp
-
-    @property
-    def native_temperature_unit(self):
-        """Return the unit of measurement."""
-        return UnitOfTemperature.CELSIUS
 
     @property
     def hvac_mode(self):
