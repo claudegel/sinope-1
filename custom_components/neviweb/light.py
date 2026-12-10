@@ -162,7 +162,9 @@ async def async_setup_platform(
                         device_info["name"],
                     )
                     device_sku = device_info["sku"]
-                    entities.append(NeviwebLight(data, device_info, device_name, device_sku))
+                    entities.append(
+                        NeviwebLight(data, device_info, device_name, device_sku)
+                    )
 
                 except Exception as err:  # noqa: BLE001
                     _LOGGER.error(
@@ -335,7 +337,11 @@ class NeviwebLight(LightEntity):
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
         await super().async_added_to_hass()
-        _LOGGER.debug("Entity %s (%s) added to HA, scheduling initial refresh", self._name, self._id)
+        _LOGGER.debug(
+            "Entity %s (%s) added to HA, scheduling initial refresh",
+            self._name,
+            self._id,
+        )
         self.async_schedule_update_ha_state(force_refresh=True)
 
     def update(self):

@@ -683,7 +683,11 @@ class NeviwebThermostat(ClimateEntity):
     async def async_added_to_hass(self) -> None:
         """Run when entity about to be added to hass."""
         await super().async_added_to_hass()
-        _LOGGER.debug("Entity %s (%s) added to HA, scheduling initial refresh", self._name, self._id)
+        _LOGGER.debug(
+            "Entity %s (%s) added to HA, scheduling initial refresh",
+            self._name,
+            self._id,
+        )
         self.async_schedule_update_ha_state(force_refresh=True)
 
     def update(self):
@@ -776,7 +780,7 @@ class NeviwebThermostat(ClimateEntity):
                     self._time_format = device_data[ATTR_TIME]
                     if ATTR_BACKLIGHT in device_data:
                         self._backlight = device_data[ATTR_BACKLIGHT]
-                    #else:
+                    # else:
                     #    _LOGGER.debug("Attribute backlightIntensityIdle is missing: %s", device_data)
                     if not self._is_low_voltage:
                         if ATTR_WATTAGE in device_data:
