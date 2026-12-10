@@ -138,55 +138,43 @@ async def async_setup_platform(
     await data.migration_done.wait()
 
     entities = []
-    for device_info in data.neviweb_client.gateway_data:
-        if (
-            "signature" in device_info
-            and "type" in device_info["signature"]
-            and device_info["signature"]["type"] in IMPLEMENTED_DEVICE_TYPES
-        ):
-            device_name = "{} {} {}".format(
-                DEFAULT_NAME,
-                (
-                    "dimmer"
-                    if device_info["signature"]["type"] in DEVICE_TYPE_DIMMER
-                    else "light"
-                ),
-                device_info["name"],
-            )
-            device_sku = device_info["sku"]
-            entities.append(NeviwebLight(data, device_info, device_name, device_sku))
-    for device_info in data.neviweb_client.gateway_data2:
-        if (
-            "signature" in device_info
-            and "type" in device_info["signature"]
-            and device_info["signature"]["type"] in IMPLEMENTED_DEVICE_TYPES
-        ):
-            device_name = "{} {} {}".format(
-                DEFAULT_NAME,
-                (
-                    "dimmer"
-                    if device_info["signature"]["type"] in DEVICE_TYPE_DIMMER
-                    else "light"
-                ),
-                device_info["name"],
-            )
-            device_sku = device_info["sku"]
-            entities.append(NeviwebLight(data, device_info, device_name, device_sku))
+    for gateway_data in (
+        data.neviweb_client.gateway_data,
+        data.neviweb_client.gateway_data2,
+    ):
+        if not isinstance(gateway_data, list):
+            continue
+        for device_info in gateway_data:
+            if (
+                "signature" in device_info
+                and "type" in device_info["signature"]
+                and device_info["signature"].get("protocol") == "miwi"
+                and device_info["signature"]["type"] in IMPLEMENTED_DEVICE_TYPES
+            ):
+                try:
+                    device_name = "{} {} {}".format(
+                        DEFAULT_NAME,
+                        (
+                            "dimmer"
+                            if device_info["signature"]["type"] in DEVICE_TYPE_DIMMER
+                            else "light"
+                        ),
+                        device_info["name"],
+                    )
+                    device_sku = device_info["sku"]
+                    entities.append(
+                        NeviwebLight(data, device_info, device_name, device_sku)
+                    )
+
+                except Exception as err:  # noqa: BLE001
+                    _LOGGER.error(
+                        "Failed to initialize device %s: %r",
+                        device_info.get("name", "unknown"),
+                        err,
+                        exc_info=True,
+                    )
 
     async_add_entities(entities)
-
-    async def _refresh_entities_initially() -> None:
-        """Refresh entities one by one after startup, without blocking setup."""
-        for entity in entities:
-            if hass.is_stopping:
-                return
-            try:
-                await entity.async_device_update()
-                entity.async_write_ha_state()
-            except Exception:  # noqa: BLE001 - one bad device must not abort the sweep
-                _LOGGER.warning("Initial refresh failed for %s", entity.name)
-
-    hass.async_create_task(_refresh_entities_initially())
 
     def set_activation_service(service: ServiceCall) -> None:
         """Activate or deactivate Neviweb polling for missing device."""
@@ -345,6 +333,16 @@ class NeviwebLight(LightEntity):
         self._energy_stat_time = time.time() - 1500
         self._is_dimmable = device_info["signature"]["type"] in DEVICE_TYPE_DIMMER
         _LOGGER.debug("Setting up %s: %s", self._name, device_info)
+
+    async def async_added_to_hass(self) -> None:
+        """Run when entity about to be added to hass."""
+        await super().async_added_to_hass()
+        _LOGGER.debug(
+            "Entity %s (%s) added to HA, scheduling initial refresh",
+            self._name,
+            self._id,
+        )
+        self.async_schedule_update_ha_state(force_refresh=True)
 
     def update(self):
         """Get the latest data from neviweb and update the state."""

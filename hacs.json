@@ -1,11 +1,5 @@
 {
   "name": "Sinope Neviweb",
-  "content_in_root": false,
-  "zip_release": false,
-  "filename": false,
   "render_readme": true,
-  "domains": ["climate", "light", "switch"],
-  "country": ["CA"],
-  "homeassistant": "0.110.0",
-  "iot_class": "Cloud Polling"
+  "homeassistant": "2026.11.0"
 }
