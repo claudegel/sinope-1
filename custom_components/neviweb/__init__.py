@@ -260,11 +260,13 @@ class NeviwebClient:
         _LOGGER.debug("Login response: %s", data)
         if "error" in data:
             if data["error"]["code"] == "ACCSESSEXC":
-                _LOGGER.error(
+                message = (
                     "Too many active sessions. Close all Neviweb "
-                    + "sessions you have opened on other platform (mobile, browser"
-                    + ", ...), wait a few minutes, then reboot Home Assistant."
+                    "sessions you have opened on other platform (mobile, browser, "
+                    "...), wait a few minutes, then reboot Home Assistant."
                 )
+                _LOGGER.error(message)
+                self.notify_ha(message)
             return False
         else:
             self.user = data["user"]
