@@ -22,8 +22,6 @@ from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import ServiceCall
 from homeassistant.helpers import config_validation as cv
 
-from homeassistant.components.sensor import SensorDeviceClass
-
 from . import SCAN_INTERVAL as scan_interval
 from .const import (
     DOMAIN,
