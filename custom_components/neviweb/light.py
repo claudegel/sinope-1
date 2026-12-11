@@ -477,11 +477,6 @@ class NeviwebLight(LightEntity):
         return self._name
 
     @property
-    def device_class(self):
-        """Return the device class of this entity."""
-        return "light"
-
-    @property
     def extra_state_attributes(self):
         """Return the state attributes."""
         data = {}
@@ -529,7 +524,10 @@ class NeviwebLight(LightEntity):
         elif self._is_dimmable:
             brightness_pct = 101  # Sets the light to last known brightness.
         self._client.set_brightness(self._id, brightness_pct)
-        self._brightness_pct = brightness_pct
+        if brightness_pct <= 100:
+            self._brightness_pct = brightness_pct
+        elif not self._brightness_pct:
+            self._brightness_pct = 100
 
     def turn_off(self, **kwargs):
         """Turn the light off."""

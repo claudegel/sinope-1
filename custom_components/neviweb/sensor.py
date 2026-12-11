@@ -20,9 +20,11 @@ from homeassistant.const import (
 from homeassistant.core import ServiceCall
 from homeassistant.helpers import config_validation as cv
 
-from homeassistant.components.binary_sensor import BinarySensorDeviceClass
+from homeassistant.components.sensor import (
+    SensorEntity,
+    SensorStateClass,
+)
 
-from homeassistant.helpers.entity import Entity
 from . import SCAN_INTERVAL as scan_interval
 from .const import (
     DOMAIN,
@@ -65,47 +67,30 @@ async def async_setup_platform(
     # Wait for async migration to be done
     await data.migration_done.wait()
 
-    entities: list[Entity] = []
-    entities.append(NeviwebDailyRequestSensor(hass))
-    for device_info in data.neviweb_client.gateway_data:
-        if (
-            "signature" in device_info
-            and "model" in device_info["signature"]
-            and device_info["signature"]["model"] in IMPLEMENTED_DEVICE_MODEL
-        ):
-            device_name = "{} {}".format(DEFAULT_NAME, device_info["name"])
-            device_sku = device_info["sku"]
-            location_id = device_info["location$id"]
-            entities.append(
-                NeviwebSensor(data, device_info, device_name, device_sku, location_id)
-            )
-    for device_info in data.neviweb_client.gateway_data2:
-        if (
-            "signature" in device_info
-            and "model" in device_info["signature"]
-            and device_info["signature"]["model"] in IMPLEMENTED_DEVICE_MODEL
-        ):
-            device_name = "{} {}".format(DEFAULT_NAME, device_info["name"])
-            device_sku = device_info["sku"]
-            location_id = device_info["location$id"]
-            entities.append(
-                NeviwebSensor(data, device_info, device_name, device_sku, location_id)
-            )
+    entities: list[SensorEntity] = [NeviwebDailyRequestSensor(hass)]
+
+    for gateway in (
+        data.neviweb_client.gateway_data,
+        getattr(data.neviweb_client, "gateway_data2", None),
+    ):
+        if not gateway:
+            continue
+        for device_info in gateway:
+            if (
+                "signature" in device_info
+                and "model" in device_info["signature"]
+                and device_info["signature"]["model"] in IMPLEMENTED_DEVICE_MODEL
+            ):
+                device_name = f"{DEFAULT_NAME} {device_info['name']}"
+                device_sku = device_info["sku"]
+                location_id = device_info["location$id"]
+                entities.append(
+                    NeviwebSensor(
+                        data, device_info, device_name, device_sku, location_id
+                    )
+                )
 
     async_add_entities(entities)
-
-    async def _refresh_entities_initially() -> None:
-        """Refresh entities one by one after startup, without blocking setup."""
-        for entity in entities:
-            if hass.is_stopping:
-                return
-            try:
-                await entity.async_device_update()
-                entity.async_write_ha_state()
-            except Exception:  # noqa: BLE001 - one bad device must not abort the sweep
-                _LOGGER.warning("Initial refresh failed for %s", entity.name)
-
-    hass.async_create_task(_refresh_entities_initially())
 
     def set_neviweb_status_service(service: ServiceCall) -> None:
         """Set Neviweb global status, home or away."""
@@ -126,7 +111,7 @@ async def async_setup_platform(
     )
 
 
-class NeviwebSensor(Entity):
+class NeviwebSensor(SensorEntity):
     """Implementation of a Neviweb sensor."""
 
     def __init__(self, data, device_info, name, sku, location):
@@ -141,6 +126,16 @@ class NeviwebSensor(Entity):
         self._sync = None
         _LOGGER.debug("Setting up %s: %s", self._name, device_info)
 
+    async def async_added_to_hass(self) -> None:
+        """Run when entity about to be added to hass."""
+        await super().async_added_to_hass()
+        _LOGGER.debug(
+            "Entity %s (%s) added to HA, scheduling initial refresh",
+            self._name,
+            self._id,
+        )
+        self.async_schedule_update_ha_state(force_refresh=True)
+
     def update(self):
         """Get the latest data from Neviweb and update the state."""
         start = time.time()
@@ -151,8 +146,10 @@ class NeviwebSensor(Entity):
         elapsed = round(end - start, 3)
         _LOGGER.debug("Updating %s (%s sec): %s", self._name, elapsed, device_data)
         _LOGGER.debug("Updating %s (%s sec): %s", self._name, elapsed, device_status)
-        self._gateway_status = device_status[ATTR_STATUS]
-        self._occupancyMode = neviweb_status[ATTR_OCCUPANCY]
+        if isinstance(device_status, dict) and ATTR_STATUS in device_status:
+            self._gateway_status = device_status[ATTR_STATUS]
+        if isinstance(neviweb_status, dict) and ATTR_OCCUPANCY in neviweb_status:
+            self._occupancyMode = neviweb_status[ATTR_OCCUPANCY]
         if "error" not in device_data:
             if "errorCode" not in device_data:
                 self._sync = device_data[ATTR_LOCAL_SYNC]
@@ -211,11 +208,6 @@ class NeviwebSensor(Entity):
         return self._name
 
     @property
-    def device_class(self):
-        """Return the device class of this entity."""
-        return BinarySensorDeviceClass.CONNECTIVITY
-
-    @property
     def is_on(self):
         """Return current operation i.e. ON, OFF."""
         return self._gateway_status is not None
@@ -232,7 +224,7 @@ class NeviwebSensor(Entity):
         }
 
     @property
-    def state(self):
+    def native_value(self):
         """Return the state of the sensor."""
         return self._gateway_status
 
@@ -244,8 +236,12 @@ class NeviwebSensor(Entity):
         self._occupancyMode = mode
 
 
-class NeviwebDailyRequestSensor(Entity):
+class NeviwebDailyRequestSensor(SensorEntity):
     """Internal sensor : Number of daily requests to Neviweb."""
+
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_native_unit_of_measurement = "requests"
+    _attr_icon = "mdi:counter"
 
     def __init__(self, hass):
         """Initialize."""
@@ -265,14 +261,9 @@ class NeviwebDailyRequestSensor(Entity):
         return self._attr_unique_id
 
     @property
-    def state(self):
+    def native_value(self):
         """Return total daily requests."""
         return get_daily_request_count(self._hass)
-
-    @property
-    def icon(self):
-        """Return device icon."""
-        return "mdi:counter"
 
     @property
     def extra_state_attributes(self):
