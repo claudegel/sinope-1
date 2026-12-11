@@ -197,8 +197,8 @@ class NeviwebClient:
         self._gateway_id = None
         self._gateway_id2 = None
         self._account = None
-        self.gateway_data = {}
-        self.gateway_data2 = {}
+        self.gateway_data = []
+        self.gateway_data2 = []
         self._headers = None
         self._cookies: RequestsCookieJar | None = None
         self._timeout = timeout
@@ -251,7 +251,7 @@ class NeviwebClient:
         except OSError:
             raise PyNeviwebError("Cannot submit login form")
         if raw_res.status_code != 200:
-            _LOGGER.debug("Login status: %s", raw_res.json())
+            _LOGGER.debug("Login status (%s): %s", raw_res.status_code, raw_res.text)
             raise PyNeviwebError("Cannot log in")
 
         # Update session
@@ -300,31 +300,32 @@ class NeviwebClient:
 
             else:
                 for network in networks:
-                    if network["name"] == self._network_name:
-                        self._gateway_id = network["id"]
-                        _LOGGER.debug(
-                            "Selecting %s network among: %s",
-                            self._network_name,
-                            networks,
-                        )
-                        continue
-                    elif (network["name"] == self._network_name.capitalize()) or (
-                        network["name"]
-                        == self._network_name[0].lower() + self._network_name[1:]
-                    ):
-                        self._gateway_id = network["id"]
-                        _LOGGER.debug(
-                            "Please check first letter of your network name, In capital letter or not? Selecting %s network among: %s",
-                            self._network_name,
-                            networks,
-                        )
-                        continue
-                    else:
-                        _LOGGER.debug(
-                            "Your network name %s do not correspond to discovered network %s, skipping this one...",
-                            self._network_name,
-                            network["name"],
-                        )
+                    if self._network_name is not None:
+                        if network["name"] == self._network_name:
+                            self._gateway_id = network["id"]
+                            _LOGGER.debug(
+                                "Selecting %s network among: %s",
+                                self._network_name,
+                                networks,
+                            )
+                            continue
+                        elif (network["name"] == self._network_name.capitalize()) or (
+                            network["name"]
+                            == self._network_name[0].lower() + self._network_name[1:]
+                        ):
+                            self._gateway_id = network["id"]
+                            _LOGGER.debug(
+                                "Please check first letter of your network name, In capital letter or not? Selecting %s network among: %s",
+                                self._network_name,
+                                networks,
+                            )
+                            continue
+                        else:
+                            _LOGGER.debug(
+                                "Your network name %s do not correspond to discovered network %s, skipping this one...",
+                                self._network_name,
+                                network["name"],
+                            )
                     if self._network_name2 is not None:
                         if network["name"] == self._network_name2:
                             self._gateway_id2 = network["id"]
@@ -338,7 +339,7 @@ class NeviwebClient:
                             network["name"]
                             == self._network_name2[0].lower() + self._network_name2[1:]
                         ):
-                            self._gateway_id = network["id"]
+                            self._gateway_id2 = network["id"]
                             _LOGGER.debug(
                                 "Please check first letter of your network2 name, In capital letter or not? Selecting %s network among: %s",
                                 self._network_name2,
@@ -373,21 +374,22 @@ class NeviwebClient:
                 + "Available networks were logged during network selection. Check your log"
             )
         # Http request
-        try:
-            raw_res = requests.get(
-                GATEWAY_DEVICE_URL + str(self._gateway_id),
-                headers=self._headers,
-                cookies=self._cookies,
-                timeout=self._timeout,
-            )
-            _LOGGER.debug("Received gateway data: %s", raw_res.json())
-        except OSError:
-            raise PyNeviwebError("Cannot get gateway data")
-        # Update cookies
-        self._cookies.update(raw_res.cookies)
-        # Prepare data
-        self.gateway_data = raw_res.json()
-        _LOGGER.debug("Gateway_data : %s", self.gateway_data)
+        if self._gateway_id is not None:
+            try:
+                raw_res = requests.get(
+                    GATEWAY_DEVICE_URL + str(self._gateway_id),
+                    headers=self._headers,
+                    cookies=self._cookies,
+                    timeout=self._timeout,
+                )
+                _LOGGER.debug("Received gateway data: %s", raw_res.json())
+            except OSError:
+                raise PyNeviwebError("Cannot get gateway data")
+            # Update cookies
+            self._cookies.update(raw_res.cookies)
+            # Prepare data
+            self.gateway_data = raw_res.json()
+            _LOGGER.debug("Gateway_data : %s", self.gateway_data)
         if self._gateway_id2 is not None:
             try:
                 raw_res2 = requests.get(
