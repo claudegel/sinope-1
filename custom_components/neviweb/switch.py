@@ -12,7 +12,10 @@ import logging
 import voluptuous as vol
 import time
 
-from homeassistant.components.switch import SwitchEntity
+from homeassistant.components.switch import (
+    SwitchDeviceClass,
+    SwitchEntity,
+)
 
 from homeassistant.const import ATTR_ENTITY_ID
 
@@ -376,7 +379,7 @@ class NeviwebSwitch(SwitchEntity):
     @property
     def device_class(self):
         """Return the device class of this entity."""
-        return SensorDeviceClass.POWER
+        return SwitchDeviceClass.SWITCH
 
     @property
     def is_on(self):
