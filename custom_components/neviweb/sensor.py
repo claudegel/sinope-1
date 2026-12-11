@@ -85,7 +85,9 @@ async def async_setup_platform(
                 device_sku = device_info["sku"]
                 location_id = device_info["location$id"]
                 entities.append(
-                    NeviwebSensor(data, device_info, device_name, device_sku, location_id)
+                    NeviwebSensor(
+                        data, device_info, device_name, device_sku, location_id
+                    )
                 )
 
     async_add_entities(entities)
